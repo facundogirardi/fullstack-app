@@ -6,6 +6,11 @@ Aplicación de tareas sencilla. Sirve como punto de partida para un proyecto con
 - **Frontend** (`frontend/`): React 18 + TypeScript con Vite. Corre en el puerto **5173**.
 - **Base de datos**: PostgreSQL. Es **opcional** en desarrollo: si no definís `DATABASE_URL`, el backend guarda los datos en memoria y se pierden al reiniciarlo.
 
+## Objetivo
+
+- Ser un **punto de partida** documentado para un proyecto con backend en Go, frontend en React + TypeScript y PostgreSQL.
+- Explica cómo se conecta cada capa (API, proxy de Vite, CORS, almacenamiento en memoria o en base) para poder copiarlo y extenderlo.
+
 ---
 
 ## Índice
@@ -790,7 +795,26 @@ firebase hosting:disable
 | **GCP:** `https://TU_PROYECTO.web.app/api/tasks` devuelve 404 o el HTML de la app | El `serviceId` o la `region` del rewrite no coinciden con el servicio de Cloud Run | Revisá `firebase.json` y volvé a ejecutar `firebase deploy --only hosting` |
 | **GCP:** `Cloud SQL instance does not exist` | El nombre de conexión está mal escrito | Copialo de `gcloud sql instances describe tareas-db --format="value(connectionName)"` |
 
+## Flujo de trabajo con Git
+
+- `main` es la rama estable: siempre compila y pasa los tests.
+- Cada cambio se hace en una rama corta que sale de `main`, con un prefijo según el tipo: `feat/`, `fix/`, `docs/` o `chore/`.
+- Los commits son chicos y describen qué cambia y por qué (por ejemplo, `fix: redondeo de importes negativos`).
+- Se abre un Pull Request contra `main`. GitHub Actions corre `gofmt`, `go vet`, los tests del backend con `-race` y el build del frontend. Se mergea solo con el CI en verde.
+
+```bash
+git switch main && git pull
+git switch -c feat/mi-cambio
+# cambios + tests; antes de subir, lo mismo que corre el CI:
+cd backend && gofmt -l . && go vet ./... && go test -race ./... && cd ..
+cd frontend && npm ci && npm run build && cd ..
+git add -A && git commit -m "feat: descripción del cambio"
+git push -u origin feat/mi-cambio
+gh pr create --fill
+```
+
 <!-- portfolio:start -->
+
 ---
 
 ### Más proyectos
